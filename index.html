@@ -6,10 +6,42 @@
   <title>CapyBaraoke — blind test multijoueur</title>
   <meta name="description" content="CapyBaraoke : le blind test multijoueur des capybaras. Crée une room, partage le code, devine les titres entre potes." />
   <meta name="theme-color" content="#12071f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CapyBaraoke" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 </head>
 <body>
 <a href="https://uchulab.dev" aria-label="Retour à UchuLab" style="position:fixed;top:12px;left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font:600 13px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(18,7,31,.85);color:#ffb3dd;border:1px solid rgba(255,46,154,.6);text-shadow:0 0 8px rgba(255,46,154,.55)">← UchuLab</a>
   <main id="app"></main>
+<button id="install-app" type="button" aria-describedby="install-help" style="position:fixed;top:12px;right:12px;z-index:9999;padding:8px 14px;border-radius:999px;font:700 13px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 14px rgba(34,211,238,.35);background:rgba(18,7,31,.85);color:#a5f3fc;border:1px solid rgba(34,211,238,.65);text-shadow:0 0 8px rgba(34,211,238,.55)">📲 Installer l'app</button>
+<p id="install-help" role="status" hidden style="position:fixed;top:52px;right:12px;z-index:9999;max-width:min(320px,calc(100vw - 24px));margin:0;padding:12px 14px;border-radius:16px;font:500 14px/1.45 system-ui,sans-serif;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.45);background:rgba(18,7,31,.92);color:#fdf4ff;border:1px solid rgba(255,46,154,.55)">Dans Chrome, touche <strong>⋮</strong> en haut à droite, puis <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.</p>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('install-app');
+const installHelp = document.getElementById('install-help');
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+installBtn.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) {
+    installHelp.hidden = !installHelp.hidden;
+    return;
+  }
+  installHelp.hidden = true;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+});
+window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; installHelp.hidden = true; });
+</script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
