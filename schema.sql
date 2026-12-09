@@ -49,6 +49,11 @@ alter table public.rooms enable row level security;
 alter table public.players enable row level security;
 alter table public.answers enable row level security;
 
+-- Droits d'accès pour les rôles anon/authenticated (sans eux : "permission denied")
+grant select, insert, update, delete on public.rooms to anon, authenticated;
+grant select, insert, update, delete on public.players to anon, authenticated;
+grant select, insert, update, delete on public.answers to anon, authenticated;
+
 -- Politiques anonymes (lecture/écriture pour le rôle anon et authenticated)
 do $$
 declare t text;

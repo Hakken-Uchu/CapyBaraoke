@@ -1,7 +1,7 @@
 import './style.css';
 import { supabase, supabaseConfigured } from './supabase.js';
 import { CATEGORIES, DIFFICULTIES } from './categories.js';
-import { fetchPool, buildRounds } from './deezer.js';
+import { fetchPool, buildRounds, loadRecentIds, rememberPlayed } from './deezer.js';
 import { matches } from './fuzzy.js';
 
 const ROUND_MS = 20000;
@@ -73,6 +73,15 @@ function brandHtml(tagline = 'Le blind test multijoueur des capybaras') {
 }
 function brandBarHtml() {
   return `<div class="brand-bar">${mascotSvg('mascot mascot-small')}<span class="logo logo-small">Capy<span>Baraoke</span></span></div>`;
+}
+// Gros vinyle rond qui tourne pendant la manche, pochette cachée derrière.
+function vinylHtml() {
+  return `<div class="vinyl-wrap" aria-hidden="true">
+    <div class="vinyl-disc">
+      <div class="vinyl-label">${mascotSvg('mascot mascot-label')}</div>
+      <div class="vinyl-hole"></div>
+    </div>
+  </div>`;
 }
 
 function volumeHtml() {
@@ -253,7 +262,8 @@ async function startGame() {
   render();
   try {
     const pool = await fetchPool(category(), room.difficulty);
-    const rounds = buildRounds(pool, room.rounds_count);
+    const rounds = buildRounds(pool, room.rounds_count, loadRecentIds());
+    rememberPlayed(rounds.map((r) => r.track.id));
     await supabase.from('answers').delete().eq('room_code', room.code);
     await supabase.from('players').update({ score: 0 }).eq('room_code', room.code);
     players = players.map((p) => ({ ...p, score: 0 }));
@@ -291,7 +301,7 @@ function renderPlaying() {
     <section class="card">
       <header class="row"><span>Manche ${s.roundIndex + 1}/${s.rounds.length}</span>
         <span>${esc(category().label)} · ${esc(difficulty().label)}</span></header>
-      <div class="stage">${mascotSvg('mascot mascot-stage')}<span class="note note-a">♪</span><span class="note note-b">♫</span></div>
+      <div class="stage">${vinylHtml()}${mascotSvg('mascot mascot-stage')}<span class="note note-a">♪</span><span class="note note-b">♫</span></div>
       <div class="timer"><div id="timer-bar"></div></div>
       <p id="countdown" class="hint"></p>
       ${room.mode === 'qcm' ? `
@@ -383,7 +393,7 @@ function renderReveal() {
     <section class="card">
       ${brandBarHtml()}
       <h1>Manche ${s.roundIndex + 1}/${s.rounds.length}</h1>
-      ${round.track.cover ? `<img class="cover" src="${esc(round.track.cover)}" alt="Pochette">` : ''}
+      ${round.track.cover ? `<div class="reveal-vinyl"><div class="vinyl-disc vinyl-disc-still"><div class="vinyl-label">${mascotSvg('mascot mascot-label')}</div><div class="vinyl-hole"></div></div><img class="cover" src="${esc(round.track.cover)}" alt="Pochette"></div>` : ''}
       <p class="answer"><strong>${esc(round.track.title)}</strong><br>${esc(round.track.artist)}</p>
       <ul class="round-answers">
         ${answers.map((a) => `<li><span>${esc(nameOf(a))}</span><strong>+${a.points} pts</strong></li>`).join('') || '<li>Personne n\'a répondu</li>'}

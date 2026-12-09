@@ -38,11 +38,26 @@ body {
 .mascot-stage { width: 150px; }
 @keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
 .logo {
-  margin: 2px 0 0; font-size: clamp(2.1rem, 9vw, 3rem); font-weight: 900; letter-spacing: .01em; line-height: 1.05;
-  color: #fff; text-shadow: 0 0 10px var(--pink), 0 0 26px rgba(255,46,166,.75), 0 0 44px rgba(168,85,247,.6);
+  margin: 4px 0 0; font-size: clamp(2.9rem, 13.5vw, 4.4rem); font-weight: 900; letter-spacing: .015em; line-height: 1.02;
+  color: #fff7fd;
+  text-shadow:
+    0 0 4px #fff, 0 0 10px var(--pink), 0 0 22px var(--pink),
+    0 0 42px rgba(255,46,166,.85), 0 0 72px rgba(255,46,166,.55), 0 0 96px rgba(168,85,247,.5);
+  animation: neon-hum 4.5s ease-in-out infinite;
 }
-.logo span { color: var(--cyan); text-shadow: 0 0 10px var(--cyan), 0 0 26px rgba(34,211,238,.8); }
-.logo-small { font-size: 1.45rem; }
+.logo span {
+  color: #ecfeff;
+  text-shadow:
+    0 0 4px #fff, 0 0 10px var(--cyan), 0 0 22px var(--cyan),
+    0 0 42px rgba(34,211,238,.85), 0 0 72px rgba(34,211,238,.55), 0 0 96px rgba(168,85,247,.45);
+}
+.logo-small { font-size: clamp(1.9rem, 8vw, 2.4rem); }
+@keyframes neon-hum {
+  0%, 100% { filter: brightness(1); }
+  48% { filter: brightness(1.12); }
+  50% { filter: brightness(.92); }
+  52% { filter: brightness(1.1); }
+}
 .tagline { margin: 2px 0 6px; color: var(--muted); font-weight: 600; }
 .brand-bar { display: flex; align-items: center; gap: 10px; }
 
@@ -78,14 +93,48 @@ button:disabled { opacity: .5; cursor: default; }
 .hint { color: var(--muted); margin: 0; }
 .row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 700; }
 
-/* Scène de manche : mascotte + notes néon */
-.stage { position: relative; text-align: center; padding: 4px 0 0; }
-.note { position: absolute; top: 16%; font-size: 2rem; font-weight: 900; animation: float-note 2.4s ease-in-out infinite; }
-.note-a { left: 12%; color: var(--pink); text-shadow: 0 0 14px var(--pink); }
-.note-b { right: 12%; color: var(--cyan); text-shadow: 0 0 14px var(--cyan); animation-delay: 1.2s; }
+/* Scène de manche : gros vinyle qui tourne + mascotte + notes néon */
+.stage { position: relative; text-align: center; padding: 6px 0 2px; }
+.stage .mascot-stage { position: absolute; right: 0; bottom: -6px; width: 96px; z-index: 2; }
+.note { position: absolute; top: 10%; font-size: 2.2rem; font-weight: 900; z-index: 2; animation: float-note 2.4s ease-in-out infinite; }
+.note-a { left: 6%; color: var(--pink); text-shadow: 0 0 14px var(--pink); }
+.note-b { right: 6%; color: var(--cyan); text-shadow: 0 0 14px var(--cyan); animation-delay: 1.2s; }
 @keyframes float-note { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-12px) rotate(6deg); } }
-.vinyl { font-size: 4rem; text-align: center; animation: spin 3s linear infinite; }
+.vinyl-wrap { display: flex; justify-content: center; }
+.vinyl-disc {
+  position: relative; flex: none;
+  width: min(248px, 68vw); aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 30%, rgba(255,255,255,.06) 31%, transparent 33%),
+    repeating-radial-gradient(circle, #0a0a12 0 2px, #1b1b28 2px 4px);
+  border: 2px solid rgba(168,85,247,.55);
+  box-shadow:
+    0 0 26px rgba(255,46,166,.45), 0 0 34px rgba(34,211,238,.30),
+    inset 0 0 34px rgba(0,0,0,.9), 0 16px 34px rgba(0,0,0,.6);
+  animation: spin 2.8s linear infinite;
+}
+.vinyl-disc::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 210deg, transparent 0 38deg, rgba(255,255,255,.14) 55deg, transparent 78deg, transparent 200deg, rgba(34,211,238,.16) 222deg, transparent 248deg);
+}
+.vinyl-label {
+  position: absolute; inset: 31%; border-radius: 50%; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--pink), var(--violet) 55%, var(--cyan));
+  box-shadow: 0 0 18px rgba(255,46,166,.65), inset 0 0 0 2px rgba(255,255,255,.35);
+}
+.mascot-label { width: 118%; max-width: none; animation: none; filter: none; }
+.vinyl-hole {
+  position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; z-index: 1;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: var(--bg); box-shadow: 0 0 0 2px rgba(255,255,255,.55);
+}
+.vinyl-disc-still { animation: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* Révélation : la pochette sort du vinyle */
+.reveal-vinyl { position: relative; align-self: center; width: min(300px, 84vw); aspect-ratio: 1; }
+.reveal-vinyl .vinyl-disc { position: absolute; right: 0; top: 50%; width: 74%; transform: translateY(-50%); }
+.reveal-vinyl .cover { position: absolute; left: 0; top: 50%; width: 72%; height: auto; aspect-ratio: 1; transform: translateY(-50%); z-index: 1; }
 
 .timer { height: 12px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; border: 1px solid rgba(168,85,247,.4); }
 #timer-bar {
@@ -114,8 +163,8 @@ hr { width: 100%; border: none; border-top: 1px solid rgba(168,85,247,.4); }
   .card { padding: 16px 14px 18px; border-radius: 20px; }
   .choices { grid-template-columns: 1fr; }
   .mascot { width: 138px; }
-  .mascot-stage { width: 124px; }
+  .stage .mascot-stage { width: 80px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mascot, .note, .vinyl { animation: none; }
+  .mascot, .note, .logo, .vinyl-disc { animation: none; }
 }

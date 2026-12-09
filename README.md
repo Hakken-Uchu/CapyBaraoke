@@ -47,13 +47,24 @@ manquante au lieu d'un faux multijoueur.
 ## Comment ça marche
 
 - **Catégories** : Les plus gros hits tous genres, Pop, Rap français, Rap US,
-  Rock/Metal, Variété française, Années 80, Années 2000, Années 2010.
-  Chaque catégorie = liste fermée d'artistes emblématiques ; seuls leurs top
-  titres Deezer vérifiés (nom d'artiste exact, anti-karaoké/tribute) entrent
-  dans le pool. Pour les décennies, filtre supplémentaire par vraie date de
-  sortie de l'album.
-- **Difficulté** : Facile = titres les plus connus (points ×1), Moyen = milieu
-  du classement (×1,5), Difficile = titres les moins connus (×2).
+  Rock/Metal, Variété française, Années 80, Années 2000, Années 2010,
+  Électro. Chaque catégorie puise dans un vivier d'au moins ~500 artistes
+  cohérents (`src/artist-pools.js`, généré hors-ligne par
+  `scripts/build-artist-pools.mjs` : expansion sur les artistes liés Deezer
+  depuis ~48 artistes graines, vote ≥ 3, ≥ 8 000 fans). À chaque partie, un
+  échantillon d'artistes du vivier est tiré et seuls leurs titres Deezer
+  vérifiés (artiste exact, anti-karaoké/tribute, dédup) entrent dans le
+  pool ; pour les décennies, filtre supplémentaire par vraie date de sortie
+  de l'album.
+- **Difficulté** : basée sur la popularité réelle Deezer. L'échantillon
+  d'artistes est pondéré (facile = haut du vivier, difficile = tout le
+  vivier) et la tranche de titres suit le champ `rank` : Facile = 20 % les
+  plus écoutés du pool (points ×1), Moyen = tranche 20-60 % (×1,5),
+  Difficile = 40 % les moins écoutés (×2).
+- **Anti-répétition** : aucun titre répété dans une partie ; les titres déjà
+  joués et les artistes déjà échantillonnés récemment sur l'appareil de
+  l'hôte sont évités aux parties suivantes (mémoire locale, repli si le
+  pool s'épuise), donc le vivier tourne d'une partie à l'autre.
 - **Modes de réponse** (choisis par l'hôte) : QCM 4 réponses, ou texte libre
   avec points séparés pour le titre et l'artiste, tolérance aux
   fautes/accents/majuscules.
